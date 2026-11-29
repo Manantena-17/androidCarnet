@@ -6,10 +6,13 @@ import com.example.tp3.data.Transaction
 import com.example.tp3.data.TransactionRepository
 import com.example.tp3.data.TransactionType
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -19,6 +22,17 @@ data class HomeUiState(
     val totalExpense: Long = 0,
     val transactions: List<Transaction> = emptyList()
 )
+
+data class FormState(
+    val isOpen: Boolean = false,
+    val type: TransactionType = TransactionType.DEPENSE,
+    val amount: String = "",
+    val label: String = ""
+) {
+    // Enregistrer actif seulement si montant > 0 et libellé non vide
+    val canSave: Boolean
+        get() = (amount.toLongOrNull() ?: 0L) > 0L && label.isNotBlank()
+}
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
@@ -43,25 +57,35 @@ class HomeViewModel @Inject constructor(
         initialValue = HomeUiState()
     )
 
-    init {
-        seedIfEmpty() // TODO J5 : supprimer cette ligne et la fonction
-    }
+    // Formulaire : conservé après rotation car stocké dans le ViewModel
+    private val _form = MutableStateFlow(FormState())
+    val form: StateFlow<FormState> = _form.asStateFlow()
 
-    // Données de test (J3) : à retirer quand le formulaire existe
-    private fun seedIfEmpty() {
+    fun openForm() = _form.update { FormState(isOpen = true) }
+
+    fun closeForm() = _form.update { FormState() }
+
+    fun onTypeChange(type: TransactionType) = _form.update { it.copy(type = type) }
+
+    // Ne garde que les chiffres (12 max pour éviter un dépassement de Long)
+    fun onAmountChange(raw: String) =
+        _form.update { it.copy(amount = raw.filter { c -> c.isDigit() }.take(12)) }
+
+    fun onLabelChange(label: String) = _form.update { it.copy(label = label) }
+
+    fun save() {
+        val current = _form.value
+        if (!current.canSave) return
         viewModelScope.launch {
-            if (repository.count() == 0) {
-                val now = System.currentTimeMillis()
-                val day = 24L * 60 * 60 * 1000
-                repository.addAll(
-                    listOf(
-                        Transaction(type = TransactionType.ENTREE, amount = 100_000, label = "Envoi famille", date = now - 3 * day),
-                        Transaction(type = TransactionType.DEPENSE, amount = 2_500, label = "Repas", date = now - 2 * day),
-                        Transaction(type = TransactionType.DEPENSE, amount = 15_000, label = "Transport", date = now - day),
-                        Transaction(type = TransactionType.DEPENSE, amount = 35_000, label = "Crédit téléphone", date = now)
-                    )
+            repository.add(
+                Transaction(
+                    type = current.type,
+                    amount = current.amount.toLong(),
+                    label = current.label.trim(),
+                    date = System.currentTimeMillis()
                 )
-            }
+            )
+            closeForm()
         }
     }
 }

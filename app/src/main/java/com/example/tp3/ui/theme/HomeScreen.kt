@@ -1,6 +1,5 @@
 package com.example.tp3.ui.theme
 
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,14 +9,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -31,8 +27,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.carnetdepenses.data.Transaction
-import com.example.carnetdepenses.data.TransactionType
+import com.example.tp3.data.Transaction
+import com.example.tp3.data.TransactionType
 
 private val Green = Color(0xFF2E7D32)
 private val Red = Color(0xFFC62828)
@@ -41,12 +37,13 @@ private val Red = Color(0xFFC62828)
 @Composable
 fun HomeScreen(viewModel: HomeViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val form by viewModel.form.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Carnet de dépenses") }) },
         floatingActionButton = {
-            FloatingActionButton(onClick = { /* TODO J5 : ouvrir le formulaire */ }) {
-                Icon(Icons.Default.Add, contentDescription = "Nouvelle transaction")
+            FloatingActionButton(onClick = viewModel::openForm) {
+                Text("+", style = MaterialTheme.typography.headlineMedium)
             }
         }
     ) { padding ->
@@ -81,6 +78,17 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel()) {
                 items(state.transactions, key = { it.id }) { TransactionRow(it) }
             }
         }
+    }
+
+    if (form.isOpen) {
+        NewTransactionDialog(
+            form = form,
+            onTypeChange = viewModel::onTypeChange,
+            onAmountChange = viewModel::onAmountChange,
+            onLabelChange = viewModel::onLabelChange,
+            onCancel = viewModel::closeForm,
+            onSave = viewModel::save
+        )
     }
 }
 
