@@ -71,7 +71,7 @@ class HomeViewModel @Inject constructor(
     fun onAmountChange(raw: String) =
         _form.update { it.copy(amount = raw.filter { c -> c.isDigit() }.take(12)) }
 
-    fun onLabelChange(label: String) = _form.update { it.copy(label = label) }
+    fun onLabelChange(label: String) = _form.update { it.copy(label = label.take(40)) }
 
     fun save() {
         val current = _form.value

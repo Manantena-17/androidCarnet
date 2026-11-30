@@ -29,9 +29,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.tp3.data.Transaction
 import com.example.tp3.data.TransactionType
+import androidx.compose.ui.text.style.TextOverflow
 
-private val Green = Color(0xFF2E7D32)
-private val Red = Color(0xFFC62828)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -98,12 +97,12 @@ private fun Dashboard(balance: Long, income: Long, expense: Long) {
         SummaryCard(
             title = "Solde",
             value = formatAriary(balance),
-            valueColor = if (balance < 0) Red else MaterialTheme.colorScheme.onSurface,
+            valueColor = if (balance < 0) ExpenseRed else MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.fillMaxWidth()
         )
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SummaryCard("Entrées", formatAriary(income), Green, Modifier.weight(1f))
-            SummaryCard("Dépenses", formatAriary(expense), Red, Modifier.weight(1f))
+            SummaryCard("Entrées", formatAriary(income), IncomeGreen, Modifier.weight(1f))
+            SummaryCard("Dépenses", formatAriary(expense), ExpenseRed, Modifier.weight(1f))
         }
     }
 }
@@ -141,15 +140,25 @@ private fun TransactionRow(transaction: Transaction) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(Modifier.weight(1f)) {
-                Text(transaction.label, style = MaterialTheme.typography.bodyLarge)
-                Text(formatDate(transaction.date), style = MaterialTheme.typography.bodySmall)
+                Text(
+                    transaction.label,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    formatDate(transaction.date),
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
             Text(
                 formatSigned(transaction.amount, transaction.type),
-                color = if (isIncome) Green else Red,
-                fontWeight = FontWeight.SemiBold
+                color = if (isIncome) IncomeGreen else ExpenseRed,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(start = 12.dp)
             )
         }
         HorizontalDivider()
     }
+
 }
