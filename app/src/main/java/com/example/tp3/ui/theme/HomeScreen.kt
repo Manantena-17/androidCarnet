@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.tp3.data.Transaction
 import com.example.tp3.data.TransactionType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -91,15 +92,11 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel()) {
     }
 }
 
+// tableau de bord
 @Composable
 private fun Dashboard(balance: Long, income: Long, expense: Long) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SummaryCard(
-            title = "Solde",
-            value = formatAriary(balance),
-            valueColor = if (balance < 0) ExpenseRed else MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.fillMaxWidth()
-        )
+        BalanceCard(balance)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             SummaryCard("Entrées", formatAriary(income), IncomeGreen, Modifier.weight(1f))
             SummaryCard("Dépenses", formatAriary(expense), ExpenseRed, Modifier.weight(1f))
@@ -107,35 +104,70 @@ private fun Dashboard(balance: Long, income: Long, expense: Long) {
     }
 }
 
+// balance entre
+@Composable
+private fun BalanceCard(balance: Long) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (balance < 0) NegativeBalance else BalanceBlue,
+            contentColor = Color.White
+        )
+    ) {
+        Column(Modifier.padding(horizontal = 24.dp, vertical = 32.dp)) {
+            Text("Solde actuel", style = MaterialTheme.typography.titleMedium)
+            Text(
+                formatAriary(balance),
+                style = MaterialTheme.typography.displaySmall,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+// petit carte de ommaire
 @Composable
 private fun SummaryCard(
     title: String,
     value: String,
-    valueColor: Color,
+    backgroundColor: Color,
     modifier: Modifier = Modifier
 ) {
     Card(
         modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = backgroundColor,
+            contentColor = Color.White
+        )
     ) {
         Column(Modifier.padding(16.dp)) {
             Text(title, style = MaterialTheme.typography.labelLarge)
             Text(
                 value,
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = valueColor
+                fontWeight = FontWeight.Bold
             )
         }
     }
 }
-
+// traaction affichage
 @Composable
 private fun TransactionRow(transaction: Transaction) {
     val isIncome = transaction.type == TransactionType.ENTREE
-    Column {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isIncome) IncomeGreenLight else ExpenseRedLight,
+            contentColor = TextDark
+        )
+    ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -158,7 +190,5 @@ private fun TransactionRow(transaction: Transaction) {
                 modifier = Modifier.padding(start = 12.dp)
             )
         }
-        HorizontalDivider()
     }
-
 }
