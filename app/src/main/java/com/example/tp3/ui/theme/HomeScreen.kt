@@ -40,7 +40,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel()) {
     val form by viewModel.form.collectAsStateWithLifecycle()
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Carnet de dépenses") }) },
+        topBar = { TopAppBar(title = { Text("Fitatanako vola") }) },
         floatingActionButton = {
             FloatingActionButton(onClick = viewModel::openForm) {
                 Text("+", style = MaterialTheme.typography.headlineMedium)
