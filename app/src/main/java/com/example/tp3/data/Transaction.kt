@@ -9,7 +9,7 @@ enum class TransactionType { ENTREE, DEPENSE }
 data class Transaction(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val type: TransactionType,
-    val amount: Long,   // en Ariary, sans décimales
+    val amount: Long,
     val label: String,
-    val date: Long      // epoch en millisecondes
+    val date: Long
 )
